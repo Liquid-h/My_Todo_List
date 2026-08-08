@@ -2,6 +2,9 @@ import { createDefaultData, defaultActivities, STORAGE_KEY } from '../data/defau
 import type { Activity, ActivityRecord, AppData, CompletionLevel, Settings } from '../types'
 
 const LEVELS: CompletionLevel[] = ['NORMAL', 'MINIMUM', 'EMERGENCY', 'NOT_DONE']
+const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+
+const isValidISODate = (value: string): boolean => !Number.isNaN(Date.parse(value))
 
 const isActivity = (value: unknown): value is Activity => {
   if (!value || typeof value !== 'object') return false
@@ -9,7 +12,8 @@ const isActivity = (value: unknown): value is Activity => {
   return (
     typeof candidate.id === 'string' &&
     typeof candidate.name === 'string' &&
-    typeof candidate.weeklyGoal === 'number' &&
+    Number.isInteger(candidate.weeklyGoal) &&
+    candidate.weeklyGoal > 0 &&
     candidate.description !== undefined &&
     typeof candidate.description.NORMAL === 'string' &&
     typeof candidate.description.MINIMUM === 'string' &&
@@ -25,10 +29,12 @@ const isRecord = (value: unknown): value is ActivityRecord => {
     typeof candidate.id === 'string' &&
     typeof candidate.activityId === 'string' &&
     typeof candidate.date === 'string' &&
+    DATE_KEY_PATTERN.test(candidate.date) &&
     LEVELS.includes(candidate.level) &&
     typeof candidate.note === 'string' &&
     typeof candidate.isReturn === 'boolean' &&
-    typeof candidate.createdAt === 'string'
+    typeof candidate.createdAt === 'string' &&
+    isValidISODate(candidate.createdAt)
   )
 }
 
